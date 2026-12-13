@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>台北屋頂｜種植速查</title>
+<!-- 本檔為模板：請改 01_資料庫/植栽資料庫.xlsx 後執行 更新網頁.py，不要直接改 種植速查.html -->
+<style>
+:root{--ok:#1f9d55;--okbg:#e6f6ec;--mid:#c98a00;--midbg:#fff6d6;--no:#8d949b;--nobg:#f1f3f4;--ink:#1d2329;--line:#dde1e5;--sow:#1f9d55;--sow2:#f2c94c;--har:#bfe6cd}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Microsoft JhengHei",sans-serif;color:var(--ink);background:#fafbfc}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:10px 16px 8px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:18px;margin:0}
+.tabs{display:flex;gap:4px}
+.tabs button{border:0;background:#eef0f2;padding:9px 16px;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;color:#444}
+.tabs button.on{background:var(--ink);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:8px}
+.seg{display:flex;gap:3px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 9px;font-size:14px;cursor:pointer}
+.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.temp output{font-size:22px;font-weight:700;min-width:64px;display:inline-block}
+.temp input{width:170px;vertical-align:middle}
+.small{border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:13px}
+#src{color:#666;font-size:12.5px}
+main{padding:14px 16px;max-width:1400px;margin:auto}
+.page{display:none}.page.on{display:block}
+.sum{font-size:17px;margin:0 0 10px}.sum b{font-size:22px}
+.tasks{background:#fff;border:1px solid var(--line);border-left:5px solid var(--ink);border-radius:8px;padding:9px 14px;margin:0 0 14px;font-size:14.5px;line-height:1.6}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.col h2{font-size:16px;margin:0 0 8px;padding:8px 10px;border-radius:8px;color:#fff}
+.c-ok h2{background:var(--ok)}.c-mid h2{background:var(--mid)}.c-no h2{background:var(--no)}
+.card{border-radius:10px;padding:10px 12px;margin-bottom:10px;border:1px solid var(--line);cursor:pointer}
+.c-ok .card{background:var(--okbg);border-color:#b7e2c6}.c-mid .card{background:var(--midbg);border-color:#f0dc8f}.c-no .card{background:var(--nobg)}
+.card .t{font-weight:700;font-size:16px}
+.card .seeds{font-size:12.5px;color:#555;margin:3px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+.chip{font-size:12.5px;padding:1px 7px;border-radius:10px;background:#fff;border:1px solid var(--line);white-space:nowrap}
+.chip.y{color:var(--ok);border-color:#9fd4b2}.chip.n{color:#c0392b;border-color:#f3c0b9}
+.bagno{display:inline-block;background:#2f5d50;color:#fff;border-radius:6px;padding:0 6px;font-size:12.5px;font-weight:700}
+.bar{position:relative;height:10px;background:#e4e7ea;border-radius:5px;margin:6px 0 2px}
+.bar i{position:absolute;top:0;bottom:0;background:#7cc49a;border-radius:5px}
+.bar b{position:absolute;top:-4px;width:3px;height:18px;background:#c0392b;border-radius:2px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13.5px;margin-top:6px}
+.kv dt{color:#666}.kv dd{margin:0;font-weight:600}
+.detail{display:none;margin-top:8px;border-top:1px dashed #bbb;padding-top:8px;font-size:13px}
+.card.open .detail{display:block}
+.item{margin:6px 0;padding:6px;background:#fff;border-radius:6px}
+.strip{display:flex;gap:2px;margin:3px 0}
+.strip s{flex:1;text-decoration:none;text-align:center;font-size:10px;padding:1px 0;border-radius:2px;background:#eee;color:#777}
+.strip s.g{background:var(--sow);color:#fff}.strip s.y{background:var(--sow2)}.strip s.cur{outline:2px solid var(--ink)}
+/* 全年表 */
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;margin:0 0 10px;align-items:center}
+.sw{display:inline-block;width:18px;height:12px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.gwrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:8px}
+table.g{border-collapse:collapse;width:100%;font-size:13px}
+table.g th,table.g td{border-bottom:1px solid #eef0f2;padding:5px 6px;text-align:center;white-space:nowrap}
+table.g th{background:#f6f7f8;position:sticky;top:0}
+table.g td.n{text-align:left;font-weight:600;position:sticky;left:0;background:#fff;min-width:190px;white-space:normal}
+table.g td.m{padding:0;width:38px;height:28px;font-size:11px}
+td.m.sow{background:var(--sow);color:#fff}td.m.sow2{background:var(--sow2)}td.m.har{background:var(--har);color:#1b5e3a}
+th.cur{background:var(--ink)!important;color:#fff}td.cur{box-shadow:inset 2px 0 0 var(--ink),inset -2px 0 0 var(--ink)}
+tr.gr{cursor:pointer}tr.gr:hover td{filter:brightness(.97)}
+tr.sub{display:none}tr.sub.show{display:table-row}tr.sub td.n{font-weight:400;padding-left:22px;color:#444}
+/* 種子袋 */
+.bags{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.bag{background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 14px;break-inside:avoid}
+.bag.open{border-color:var(--ok);box-shadow:0 0 0 3px var(--okbg)}
+.bag .hd{display:flex;align-items:center;gap:10px}
+.bag .no{font-size:34px;font-weight:800;color:#2f5d50;line-height:1}
+.bag .nm{font-size:18px;font-weight:700}
+.light{margin-left:auto;font-size:13px;font-weight:700;padding:3px 9px;border-radius:12px;background:var(--nobg);color:#666}
+.bag.open .light{background:var(--ok);color:#fff}
+.bag .where{font-size:14px;margin:6px 0}
+.bag .tip{font-size:13px;color:#5a4a00;background:#fffbe8;border-radius:6px;padding:6px 8px;margin:6px 0}
+.bag ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;columns:2;column-gap:16px}
+.bag li{break-inside:avoid}
+.note{font-size:13.5px;background:#eef6ff;border-radius:8px;padding:8px 12px;margin:0 0 12px}
+.foot{font-size:12.5px;color:#666;margin-top:16px}
+@media print{header,.noprint,.foot{display:none!important}.page{display:none!important}#pC{display:block!important}
+  .bag{border:2px dashed #333!important;box-shadow:none!important;margin-bottom:10px}.bags{display:block}body{background:#fff}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>🌿 台北屋頂｜種植速查</h1>
+    <div class="tabs" id="tabs">
+      <button data-p="A">🌱 現在種什麼</button><button data-p="B">📅 全年表</button><button data-p="C">🧊 種子袋</button>
+    </div>
+  </div>
+  <div class="row">
+    <div class="seg" id="months"></div>
+    <div class="seg" id="loc">
+      <button data-l="all">全部</button><button data-l="roof">🏙️ 屋頂</button><button data-l="bal">🏠 北向陽台</button>
+    </div>
+  </div>
+  <div class="row temp" id="tempRow">
+    氣溫 <input type="range" id="t" min="5" max="38" step="0.5"> <output id="tv"></output>
+    <button class="small" id="live">抓台北即時氣溫</button><button class="small" id="avg">用當月平均</button>
+    <span id="src"></span>
+  </div>
+</header>
+<main>
+  <section class="page" id="pA">
+    <p class="sum" id="sum"></p>
+    <div class="tasks" id="tasks"></div>
+    <div class="cols">
+      <div class="col c-ok"><h2>✅ 現在種（月份＋氣溫都對）</h2><div id="ok"></div></div>
+      <div class="col c-mid"><h2>⚠️ 勉強（只對一項，要遮陰/防寒）</h2><div id="mid"></div></div>
+      <div class="col c-no"><h2>⛔ 先別種</h2><div id="no"></div></div>
+    </div>
+  </section>
+  <section class="page" id="pB">
+    <div class="legend">
+      <span><i class="sw" style="background:var(--sow)"></i>播種月</span>
+      <span><i class="sw" style="background:var(--sow2)"></i>勉強可播</span>
+      <span><i class="sw" style="background:var(--har)"></i>收成月（依採收天數推算）</span>
+      <span>☀️全日照 ⛅半日照也行</span><span>💧喜濕 🚿一般 🏜️怕濕</span><span>🏠陽台可全期 🌱陽台育苗 🏙️只能屋頂</span>
+      <span style="color:#666">表格從所選月份往後排 12 個月；點一列可展開品種</span>
+    </div>
+    <div class="gwrap"><table class="g" id="gantt"></table></div>
+  </section>
+  <section class="page" id="pC">
+    <div class="note noprint">🧊 全部放冰箱：夾鏈袋＋乾燥劑，冷藏 4–8°C；從冰箱拿出先等回溫再開袋，避免結露受潮。綠框＝<b id="cm"></b>要開的袋子。
+      <button class="small" onclick="print()">🖨️ 列印袋子標籤</button></div>
+    <div class="bags" id="bags"></div>
+  </section>
+  <div class="foot">資料來源：01_資料庫/植栽資料庫.xlsx（改完執行 <code>python 更新網頁.py</code>）。月均溫為台北站常年值約略；發芽天數為一般參考值。</div>
+</main>
+<script>
+const DATA = /*DATA*/null;
+const AVG = [16.1,16.5,18.5,21.9,25.2,27.7,29.6,29.2,27.4,24.5,21.5,17.9]; // 台北月均溫約略
+const now = new Date();
+let M = now.getMonth(), T = AVG[M], LOC = 'all', P = (location.hash.slice(1) || 'A');
+const $ = id => document.getElementById(id);
+const SUN = {'全日照':'☀️','半日照可':'⛅'}, WET = {'喜濕':'💧','一般':'🚿','怕濕':'🏜️'};
+const BAL = {'可全期':'🏠','育苗':'🌱','不適合':'🏙️'};
+
+const itemsOf = g => DATA.items.filter(v => v['群組代碼'] === g['代碼'] && (LOC !== 'bal' || v['北向陽台'] !== '不適合'));
+const groups = () => DATA.groups.filter(g => itemsOf(g).length);
+const bagsOf = its => [...new Set(its.map(v => v['種子袋']))];
+const balOf = its => its.some(v => v['北向陽台']==='可全期') ? '可全期' : its.some(v => v['北向陽台']==='育苗') ? '育苗' : '不適合';
+const balTxt = {'可全期':'🏠 陽台可全期','育苗':'🌱 陽台育苗→移屋頂','不適合':'🏙️ 屋頂直播'};
+const dayTxt = g => `${g['採收天數低']}~${g['採收天數高']}天`;
+
+function status(g){
+  const mOK = !!g.months[M];
+  const tOK = T >= g['適溫低°C'] && T <= g['適溫高°C'];
+  return {mOK, tOK, s: mOK && tOK ? 'ok' : (mOK || tOK ? 'mid' : 'no')};
+}
+const fmt = d => `${d.getMonth()+1}/${d.getDate()}`;
+const addDays = n => M === now.getMonth() ? new Date(now.getFullYear(), M, now.getDate() + n)
+  : new Date(now.getFullYear() + (M < now.getMonth() ? 1 : 0), M, 1 + n);
+const strip = ms => '<div class="strip">' + ms.map((v,i)=>`<s class="${v.includes('🟢')?'g':v.includes('🟡')?'y':''} ${i===M?'cur':''}">${i+1}</s>`).join('') + '</div>';
+const chips = (g, its) => `<div class="chips">
+  <span class="chip">${SUN[g['日照']]||''} ${g['日照']}</span><span class="chip">${WET[g['水分']]||''} ${g['水分']}</span>
+  <span class="chip">🌱 發芽 ${g['發芽天數']}天</span><span class="chip">${balTxt[balOf(its)]}</span>
+  ${bagsOf(its).map(b=>`<span class="bagno">${b}${b==='扦插'?'':'袋'}</span>`).join(' ')}</div>`;
+
+function card(g){
+  const st = status(g), its = itemsOf(g), lo=5, hi=38, pct = v => Math.min(100,Math.max(0,(v-lo)/(hi-lo)*100));
+  const items = its.map(v=>`<div class="item"><b>${v['品種']}</b> ${v['難度']||''} <span class="bagno">${v['種子袋']}</span> ${BAL[v['北向陽台']]}${strip(v.months)}
+    ${v['播種方式']?`<div>${v['播種方式']}｜${v['每格栽培量']}｜分批 ${v['分批間隔']||'—'}</div>`:''}
+    ${v['泡水催芽']?`<div>泡水：${v['泡水催芽']}</div>`:''}${v['注意事項']?`<div style="color:#8a4b00">⚠ ${v['注意事項']}</div>`:''}</div>`).join('');
+  return `<div class="card" onclick="this.classList.toggle('open')">
+    <div class="t">${g['代碼']}. ${g['群組名稱']}</div>
+    <div class="seeds">${its.map(v=>v['品種']).join('、')}</div>
+    <div class="chips"><span class="chip ${st.mOK?'y':'n'}">${st.mOK?'✓':'✗'} ${M+1}月</span><span class="chip ${st.tOK?'y':'n'}">${st.tOK?'✓':'✗'} 適溫 ${g['適溫低°C']}~${g['適溫高°C']}°C</span></div>
+    <div class="bar"><i style="left:${pct(g['適溫低°C'])}%;width:${pct(g['適溫高°C'])-pct(g['適溫低°C'])}%"></i><b style="left:${pct(T)}%"></b></div>
+    ${chips(g, its)}
+    <dl class="kv">
+      <dt>株距×行距</dt><dd>${g['株距×行距']}</dd>
+      <dt>播種到採收</dt><dd>${dayTxt(g)}</dd>
+      <dt>${M===now.getMonth()?'今天':(M+1)+'/1'}播 → 收</dt><dd>${fmt(addDays(g['採收天數低']))} ～ ${fmt(addDays(g['採收天數高']))}</dd>
+      <dt>盆深</dt><dd>${g['盆深']}</dd>
+    </dl>
+    <div class="detail"><div>適播季節：${g['適播季節']}</div><div>日照：${g['日照說明']}</div><div>介質：${g['介質說明']}</div>${items}</div>
+  </div>`;
+}
+function renderA(){
+  const bins = {ok:[],mid:[],no:[]};
+  groups().forEach(g=>bins[status(g).s].push(g));
+  for(const k in bins) $(k).innerHTML = bins[k].map(card).join('') || '<p style="color:#888">（無）</p>';
+  $('sum').innerHTML = `${M+1}月 · ${T}°C${LOC==='bal'?' · 北向陽台':''} → <b style="color:var(--ok)">${bins.ok.length}</b> 類可種、<b style="color:var(--mid)">${bins.mid.length}</b> 類勉強、<b style="color:var(--no)">${bins.no.length}</b> 類先別種`;
+  $('tasks').innerHTML = `<b>${M+1}月工作重點：</b>${DATA.tasks[M+1]||''}`;
+}
+// 全年表：從 M 開始排 12 個月；收成月 = 播種月 + 採收天數/30
+function cells(ms, lo, hi){
+  const hv = Array(12).fill(false);
+  ms.forEach((v,i)=>{ if(v) for(let k=Math.ceil(lo/30);k<=Math.ceil(hi/30);k++) hv[(i+k)%12] = true; });
+  return ms.map((v,i)=>({cls: v ? (v.includes('🟡')?'sow2':'sow') : hv[i] ? 'har' : '', txt: (v?'播':'') + (hv[i]?'收':'')}));
+}
+const td = (x,i) => `<td class="m ${x.cls} ${i===M?'cur':''}">${x.txt}</td>`;
+function renderB(){
+  const order = [...Array(12)].map((_,k)=>(M+k)%12);
+  let h = `<tr><th style="text-align:left;left:0;z-index:2">作物（點開看品種）</th><th>日照</th><th>水分</th><th>🌱發芽</th><th>⏱播→收</th><th>📏株距×行距</th><th>陽台</th><th>袋</th>` +
+    order.map(i=>`<th class="${i===M?'cur':''}">${i+1}月</th>`).join('') + '</tr>';
+  groups().forEach(g=>{
+    const its = itemsOf(g), c = cells(g.months, g['採收天數低'], g['採收天數高']);
+    h += `<tr class="gr" onclick="document.querySelectorAll('.s-${g['代碼']}').forEach(r=>r.classList.toggle('show'))">
+      <td class="n">${g['代碼']}. ${g['群組名稱']}</td><td>${SUN[g['日照']]}</td><td>${WET[g['水分']]}</td><td>${g['發芽天數']}天</td><td><b>${dayTxt(g)}</b></td>
+      <td style="white-space:normal;max-width:180px;font-size:12px">${g['株距×行距']}</td><td>${BAL[balOf(its)]}</td><td>${bagsOf(its).join(' ')}</td>` +
+      order.map(i=>td(c[i],i)).join('') + '</tr>';
+    its.forEach(v=>{
+      const cv = cells(v.months, g['採收天數低'], g['採收天數高']);
+      h += `<tr class="sub s-${g['代碼']}"><td class="n">${v['品種']}</td><td></td><td></td><td></td><td></td><td style="font-size:12px">${v['每格栽培量']||''}</td><td>${BAL[v['北向陽台']]}</td><td>${v['種子袋']}</td>` +
+        order.map(i=>td(cv[i],i)).join('') + '</tr>';
+    });
+  });
+  $('gantt').innerHTML = h;
+}
+function renderC(){
+  $('cm').textContent = `${M+1}月`;
+  const its = DATA.items.filter(v => LOC !== 'bal' || v['北向陽台'] !== '不適合');
+  const bags = [...DATA.bags].sort((a,b)=>b['開袋月份'].includes(M+1) - a['開袋月份'].includes(M+1));
+  $('bags').innerHTML = bags.map(b=>{
+    const open = b['開袋月份'].includes(M+1), list = its.filter(v=>v['種子袋']===b['袋號']);
+    if(!list.length) return '';
+    return `<div class="bag ${open?'open':''}">
+      <div class="hd"><span class="no">${b['袋號']}</span><span class="nm">${b['袋名']}</span><span class="light">${open?'本月開袋':'本月不用'}</span></div>
+      <div class="strip">${[...Array(12)].map((_,i)=>`<s class="${b['開袋月份'].includes(i+1)?'g':''} ${i===M?'cur':''}">${i+1}</s>`).join('')}</div>
+      <div class="where">📍 ${b['播在哪']}</div>
+      <div class="tip">💡 ${b['操作提示']}</div>
+      <ul>${list.map(v=>`<li>${v['品種']} ${BAL[v['北向陽台']]}</li>`).join('')}</ul>
+    </div>`;
+  }).join('');
+}
+function render(){
+  $('t').value = T; $('tv').textContent = T + '°C';
+  document.querySelectorAll('#months button').forEach((b,i)=>b.classList.toggle('on', i===M));
+  document.querySelectorAll('#loc button').forEach(b=>b.classList.toggle('on', b.dataset.l===LOC));
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.p===P));
+  document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on', s.id==='p'+P));
+  $('tempRow').style.display = P==='A' ? '' : 'none';
+  ({A:renderA, B:renderB, C:renderC})[P]();
+}
+$('months').innerHTML = [...Array(12)].map((_,i)=>`<button>${i+1}月</button>`).join('');
+document.querySelectorAll('#months button').forEach((b,i)=>b.onclick=()=>{M=i; T=AVG[i]; $('src').textContent='當月平均'; render();});
+document.querySelectorAll('#loc button').forEach(b=>b.onclick=()=>{LOC=b.dataset.l; render();});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{P=b.dataset.p; location.hash=P; render();});
+$('t').oninput = e => { T = +e.target.value; $('src').textContent='手動'; render(); };
+$('avg').onclick = () => { T = AVG[M]; $('src').textContent='當月平均'; render(); };
+$('live').onclick = async () => {
+  $('src').textContent = '讀取中…';
+  try{
+    const j = await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=25.04&longitude=121.56&current=temperature_2m&timezone=Asia%2FTaipei')).json();
+    M = now.getMonth(); T = Math.round(j.current.temperature_2m*2)/2;
+    $('src').textContent = `台北即時 ${j.current.time.slice(11)}`; render();
+  }catch(e){ $('src').textContent = '抓取失敗，請手動拉'; }
+};
+$('src').textContent = '當月平均';
+render();
+</script>
+</body>
+</html>
